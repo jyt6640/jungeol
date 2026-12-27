@@ -31,6 +31,25 @@ def integration(live=False):
 class TestCoach(unittest.TestCase):
     def test_secure_transport(self):
         integration()
+    def test_article_feedback_only_for_single_edit(self):
+        self.assertIn("한 잔",j.article_feedback("I'd like espresso","I'd like an espresso."))
+        self.assertIn("a pen",j.article_feedback("Do you have pen?","Do you have a pen?"))
+        self.assertIsNone(j.article_feedback("I like coffee","Can I get a coffee?"))
+        self.assertIsNone(j.article_feedback("왜 a가 들어가?", "A coffee, please."))
+    def test_coach_roles_and_language(self):
+        data=j.clean_input({"situation":"카페에서 라떼를 주문하고 싶어"})
+        fields,_,msgs=j.local_prompt(data)
+        self.assertNotIn("feedback",fields)
+        self.assertIn("barista",msgs[0]["content"])
+        self.assertNotIn("barista",j.roles({"situation":"친구에게 카페에서 만나자고 할래"}))
+        self.assertIn("interviewer",j.roles({"situation":"영어 면접에서 질문을 못 들었어"}))
+        data.update(message="How much is it?",history=[{"role":"partner","text":"Anything else?"}])
+        fields,schema,msgs=j.local_prompt(data)
+        self.assertEqual(set(fields),set(j.FIELDS))
+        self.assertIn(fields["feedback"],schema["required"])
+        self.assertEqual(msgs[-2],{"role":"assistant","content":"Anything else?"})
+        self.assertIn(data["message"],msgs[-1]["content"])
+        self.assertIn("한국어",msgs[-1]["content"])
     def test_no_shell_or_personal_config(self):
         def run(cmd,**kw):
             self.assertNotIn("&&",cmd)
@@ -40,7 +59,7 @@ class TestCoach(unittest.TestCase):
             self.assertIn("read-only",cmd)
             self.assertIn(b"&&",kw["input"])
             self.assertFalse(kw.get("shell"))
-            Path(kw["cwd"],"answer.json").write_bytes(j.encode({k:"answer" for k in j.FIELDS}))
+            Path(kw["cwd"],"answer.json").write_bytes(j.encode({**dict.fromkeys(j.FIELDS,"answer"),"expression":"I can help."}))
             return subprocess.CompletedProcess(cmd,0,b"",b"")
         with patch.object(j.shutil,"which",return_value="codex"),patch.object(j.subprocess,"run",side_effect=run):
             self.assertEqual("answer",j.generate({"situation":"coffee && tea"},"codex",None)["line"])
