@@ -1,0 +1,18 @@
+.mentor{display:flex;gap:12px;width:100%;padding:15px 14px;border:1px solid #e6e2fa;border-radius:18px;margin:16px 0 0;text-align:left}
+.orb{width:42px;height:42px;flex:none;display:grid;place-items:center;background:var(--accent);color:#fff;border-radius:15px}
+.aiCopy{flex:1;display:grid;gap:3px}.aiCopy span{font-size:.84rem;line-height:1.45;color:var(--gray)}.forward{transform:rotate(180deg);color:var(--gray)}
+.connect{background:var(--light);border-radius:18px;padding:17px;margin:18px 0}
+.connect p,.intro p{font-size:.94rem;color:#535671;margin:8px 0 15px}
+.connect details{padding-top:0;margin:0 0 15px}.connect .soft{background:white}.badge{font-size:13px;color:var(--gray)}
+.intro{margin:18px 0 20px}.intro h1{margin-top:17px}.situation,#response{border:1.5px solid #ded6ff;border-radius:19px;background:#fff;padding:15px}
+.situation{min-height:125px}.situation:focus,#response:focus-within{border-color:#7859ff}
+.startAi{margin-top:12px}.topic{border-bottom:1px solid var(--line);padding:8px 0 18px}.topic strong{display:block;margin-top:6px}
+.bubbles{display:flex;align-items:flex-start;flex-direction:column;gap:14px;padding-top:20px}
+.partner,.mine,.feedback,.clue{padding:14px 16px;border-radius:18px;max-width:94%;white-space:pre-wrap}
+.partner{font-size:1.16rem;letter-spacing:-.016em;background:var(--light);border-top-left-radius:4px}
+.mine{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+.feedback,.clue{font-size:.94rem;line-height:1.65;background:var(--lav)}.feedback b{color:var(--accent);padding-right:4px}
+.waiting{font-size:1rem;color:var(--gray)}.practice{width:100%;background:var(--lav);padding:18px;border-radius:18px}
+.practice h2,.practice p{margin:10px 0;letter-spacing:-.01em}.practice p{font-size:.94rem}
+#response{width:100%;margin-top:3px}#response textarea{font-size:1rem;min-height:65px}
+.warn button{margin:7px 8px 0 0}
