@@ -21,7 +21,7 @@ const row=s=>{let n=cats.indexOf(s.category);return '<div class="item">'+btn('op
 const empty=(label,sub)=>'<div class="empty">'+icon('bookmark')+'<h2>'+label+'</h2><p class="sub">'+sub+'</p>'+btn('all','모든 장면 보기','soft')+'</div>';
 function navigate(newPage,html){
  stopVideo();pending++;page=newPage;app.innerHTML=html;
- nav.innerHTML=['home','all','saved'].includes(page)?[['home','search','검색'],['all','grid','장면 모아보기'],['saved','bookmark','보관함']].map(([v,k,l])=>btn(v,icon(k)+l,page===v?'on':'',page===v?'aria-current="page"':'')).join(''):'';
+ nav.innerHTML=['journal','home','all','saved'].includes(page)?[['journal','pen','영어 기록'],['home','search','장면 검색'],['all','grid','모아보기'],['saved','bookmark','보관함']].map(([v,k,l])=>btn(v,icon(k)+l,page===v?'on':'',page===v?'aria-current="page"':'')).join(''):'';
  window.scrollTo(0,0);
 }
 function feature(){
@@ -151,9 +151,10 @@ function finishClip(){
 }
 function toggle(act,label,on){return btn(act,'<span>'+label+'</span><span class="check '+(on?'on':'')+'"><i></i></span>','option','aria-pressed="'+on+'"')}
 function settings(){
+ if(page!=='settings')settingsOrigin=page;
  navigate('settings',bar('설정')+'<div id="pairPanel">'+pairingPanel()+'</div>'+toggle('auto','검색한 장면 바로 재생',auto)+toggle('updates','자동 업데이트 확인',updateOn)+
- '<h3>중얼 1.2.1 · 영상 목록 v'+version+'</h3><div class="sub" id="uptext"></div><div id="upbuttons" class="line"></div>'+
- '<p class="detail">앱을 열 때 마지막 확인으로부터 6시간이 지나면 새 목록과 앱을 자동으로 내려받습니다. 데이터 요금이 발생할 수 있어요. APK 설치는 직접 승인해 주세요.</p><h3>검색과 개인정보</h3><p class="detail">장면 검색은 기기에서 처리합니다. AI 대화를 시작하면 상황과 장면 제목, 최근 대화가 선택한 코치로 전송됩니다. 휴대폰에서 바로 연결하면 OpenAI로 보내며 ChatGPT 요금제 사용량이 차감됩니다. PC 연결 시 Codex CLI는 OpenAI로 전송하고, Ollama는 PC에서 처리합니다. 영상 '+new Set(db.map(s=>s.video)).size+'개에서 고른 '+db.length+'개 장면을 검색할 수 있어요. 최근 검색어와 보관함은 이 기기에 저장됩니다. 음성 입력은 휴대폰의 음성 인식 서비스를 사용합니다.</p>'+
+ '<h3>중얼 1.3.0 · 영상 목록 v'+version+'</h3><div class="sub" id="uptext"></div><div id="upbuttons" class="line"></div>'+
+ '<p class="detail">앱을 열 때 마지막 확인으로부터 6시간이 지나면 새 목록과 앱을 자동으로 내려받습니다. 데이터 요금이 발생할 수 있어요. APK 설치는 직접 승인해 주세요.</p><h3>영어 기록과 개인정보</h3><p class="detail">영어 기록과 답변은 이 기기에 저장돼요. 앱 데이터나 앱을 삭제하면 사라집니다. 기기 AI는 Gemini Nano로 글을 다듬고 질문에 답해요. 처음에는 모델 다운로드가 필요할 수 있습니다. ChatGPT로 전환하면 원문, 질문과 관련 답변 최대 3개가 OpenAI로 전송돼요. 직접 이어가기에서는 복사할 내용을 먼저 확인할 수 있어요.</p><h3>검색과 개인정보</h3><p class="detail">장면 검색은 기기에서 처리합니다. AI 대화를 시작하면 상황과 장면 제목, 최근 대화가 선택한 코치로 전송됩니다. 휴대폰에서 바로 연결하면 OpenAI로 보내며 ChatGPT 요금제 사용량이 차감됩니다. PC 연결 시 Codex CLI는 OpenAI로 전송하고, Ollama는 PC에서 처리합니다. 영상 '+new Set(db.map(s=>s.video)).size+'개에서 고른 '+db.length+'개 장면을 검색할 수 있어요. 최근 검색어와 보관함은 이 기기에 저장됩니다. 음성 입력은 휴대폰의 음성 인식 서비스를 사용합니다.</p>'+
  '<p class="detail">YouTube 동영상은 인터넷에 연결되어야 재생됩니다. 원본 보기에서는 선택한 구간 이후에도 계속 재생됩니다. 연습 예문은 영상 자막과 다를 수 있어요. 별도의 ‘ChatGPT로 이어서 연습’은 장면 요청을 복사하고 외부 ChatGPT를 엽니다.</p>'+
  '<div class="line">'+btn('terms','YouTube 약관','soft')+btn('privacy','Google 개인정보처리방침','soft')+'</div>'+
  '<details><summary>모델과 오픈소스</summary><p class="note">KoEn-E5-Tiny-ONNX · exp-models / dragonkue · Apache 2.0 (기기용 어휘 변환)<br>ONNX Runtime · Microsoft · MIT</p>'+btn('licenses','라이선스 보기','soft')+'</details>');
@@ -164,10 +165,10 @@ function renderUpdate(){
  $('uptext').textContent=updateText||'앱을 열면 새 버전과 장면 목록을 확인합니다. 앱 설치는 휴대폰에서 확인해 주세요.';
  $('upbuttons').innerHTML=btn('check','지금 확인','soft')+(upAction?btn('updateAction',upAction,'soft'):'')
 }
-function goBack(){if(page==='mentor'){leaveMentor();return}if(page==='home'){send('close');return}if(page==='player'){if(from==='all')all();else if(from==='saved')saved();else if(from==='miss')noResult();else home();window.scrollTo(0,ret||0)}else home()}
+function goBack(){if(page==='mentor'){leaveMentor();return}if(page==='journal'){send('close');return}if(page==='home'||page==='notes'||(page==='settings'&&settingsOrigin==='journal')){journal();return}if(page==='player'){if(from==='all')all();else if(from==='saved')saved();else if(from==='miss')noResult();else home();window.scrollTo(0,ret||0)}else home()}
 window.appBack=goBack;
 function edit(){home();$('query').focus();$('query').select()}
-const actions={...dialogueActions,
+const actions={...dialogueActions,...noteActions,
  home,all,saved,settings,back:goBack,edit,star:favorite,open:k=>openScene(map[k]),
  ask:k=>run(document.querySelector('[data-do="ask:'+k+'"]').textContent),recent:i=>run(rec[i]),mic:()=>send('mic'),
  cat:c=>{cat=c;all()},remove:()=>{rec=[];persist('recent',[]);home()},
@@ -186,7 +187,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!
 window.addEventListener('message',e=>{
  if(e.data!=='jungeol-local'||e.ports.length!==1||port||e.source!==null&&e.source!==window)return;
  port=e.ports[0];port.onmessage=ev=>{
-   const m=JSON.parse(ev.data);mentorMessage(m);
+   const m=JSON.parse(ev.data);mentorMessage(m);journalMessage(m);
    if(m.kind==='result')window.finishSearch?.(m.id,m.scores);
    if(m.kind==='voice'&&page==='home')run(m.text);
    if(m.kind==='toast')toast(m.text);
@@ -194,4 +195,4 @@ window.addEventListener('message',e=>{
  };
  send('ready')
 });
-home();
+journal();
