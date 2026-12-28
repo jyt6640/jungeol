@@ -1,0 +1,37 @@
+.myNotes,.inkDate,.sourceLine>span,.noteBusy{display:flex;align-items:center;gap:6px}
+.myNotes{padding:0 9px;font-weight:650;font-size:.92rem}
+.myNotes .ico,.inkDate .ico,.paperFoot .ico,.sourceLine .ico,.noteTools .ico{width:18px;height:18px}
+.noteTitle{position:relative;display:flex;align-items:center;min-height:108px;margin:2px 0 13px}
+.noteTitle>div{max-width:72%;position:relative;z-index:1}
+.noteTitle .pal{width:29%;max-width:116px}
+.noteTitle h1{font-size:1.78rem}
+.noteTitle h1 span,.inkDate,.noteReply b,.sourceLine button,.noteTools button:first-child{color:var(--accent)}
+.noteTitle p,.handoff p{margin-top:5px;color:var(--gray);font-size:.9rem}
+.paper,.questionBox,.pasteBox{background:white;border:1.5px solid #d7d1f6;border-radius:21px;box-shadow:0 5px 20px #34246d0b;padding:15px 16px 6px}
+.paper:focus-within,.questionBox:focus-within,.pasteBox:focus-within{border-color:#8168f8}
+.inkDate,.sourceLine>span{font-weight:670;font-size:.87rem}
+#saveState,#count,.sourceLine small,.noteReply small{font-size:.78rem;color:var(--gray)}
+#entry{padding:0;margin:14px 0 10px;font-size:1.16rem;line-height:1.64;letter-spacing:normal;word-break:normal}
+.paperFoot{border-top:1px solid var(--line)}
+.sourceLine{min-height:48px;padding:1px 3px;flex-wrap:wrap}
+.sourceLine .ico{color:var(--accent)}
+.noteReply,.pasteBox{margin:16px 0 0;border-radius:18px;padding:17px}
+.noteReply{background:#f6f5ff}
+.noteReply p,.noteQ{white-space:pre-wrap;word-break:normal;margin-top:8px}
+.noteQ{font-weight:650;margin:0 0 13px;padding-bottom:12px;border-bottom:1px solid #e2dff7}
+.noteReply .polished{font-size:1.13rem;letter-spacing:normal;font-weight:600}
+.noteReply .why{font-size:.95rem;color:#44465e}
+.noteReply details{padding:0 0 10px;margin-bottom:12px;font-size:.9rem;color:var(--gray)}
+.noteBusy{justify-content:space-between;font-size:.9rem;margin-top:10px;color:var(--accent)}
+.questionBox{display:flex;gap:10px;align-items:flex-end;padding:12px 11px 12px 15px;margin:9px auto 12px;border-radius:16px}
+#curious{flex:1;min-width:0;min-height:55px;padding:2px 0;font-size:1rem}
+.questionBox button{padding:8px 12px}
+.handoff summary{font-size:.93rem;color:#52536a}
+.handoff .line,.pasteBox .line{margin-top:12px}
+.handoff .soft{padding:9px 12px}
+.noteTools{margin-top:8px}
+.noteRow{display:block;width:100%;padding:16px 0;border-bottom:1px solid var(--line)}
+.noteRow span{font-size:.86rem;color:var(--gray)}
+.noteRow strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:5px;font-size:1.09rem;letter-spacing:normal;word-break:normal}
+button:disabled{opacity:.56}
+@media(max-width:370px){.noteTitle h1{font-size:1.5rem}.noteTitle p{font-size:.83rem}.sourceLine{gap:3px}.sourceLine>span,.sourceLine button{font-size:.8rem}}
