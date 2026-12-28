@@ -118,7 +118,8 @@ public final class MainActivity extends Activity {
     private void receive(JSONObject m)throws Exception {
         switch(m.getString("kind")){
             case "ready":ready=true;coach.state();phone.state("");updates.onOpen();break;
-            case "phoneLogin":phone.login(m.optBoolean("different",false));break;
+            case "phoneLogin":phone.login(m.optBoolean("different",false),m.optString("browser","default"));break;
+            case "phoneWeb":phone.openWeb();break;
             case "phoneCancel":phone.cancelLogin();break;
             case "phoneLogout":phone.logout();break;
             case "usage":open("https://chatgpt.com/settings/usage");break;
