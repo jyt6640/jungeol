@@ -26,11 +26,21 @@ function pairingPanel(){
    'aria-pressed="'+(via===key)+'" '+(locked?'disabled':''))).join('')+'</div>');
  return '<section class="provider">'+tabs+(usePhone()?phonePanel():pcPanel())+'</section>'
 }
+function loginHelp(){
+ return '<div class="loginHelp"><b>세션이 만료됐나요?</b>'+
+   btn('phoneFresh','새 Chrome 세션으로 로그인','soft')+
+   '<details><summary>계속 안 될 때</summary>'+
+   '<p>Chrome을 업데이트해 주세요. 새 세션은 지원되는 Chrome에서만 기존 쿠키와 분리돼요.</p>'+
+   '<p>아래 두 버튼을 순서대로 눌러 일반 Chrome 탭에서도 시도할 수 있어요. 먼저 ChatGPT에 로그인한 뒤 중얼로 돌아오세요.</p>'+
+   btn('phoneWeb','1. Chrome에서 ChatGPT 열기','soft')+
+   btn('phoneChrome','2. 일반 Chrome에서 중얼 연결','soft')+
+   '<p>새로 연결을 시작하면 이전 요청은 취소돼요. 이전 로그인 탭을 닫고 최신 탭에서만 진행하세요.</p></details></div>'
+}
 function phonePanel(){
  let body;
  if(phone.busy){
-   body='<p role="status">'+(phone.signed?'로그아웃하고 있어요…':'브라우저에서 로그인과 권한 승인을 마친 뒤 중얼로 돌아오세요.')+'</p>'+
-     (phone.signed?'':btn('phoneCancel','로그인 취소','soft'));
+   body='<p role="status">'+(phone.signed?'로그아웃하고 있어요…':phone.waiting?'브라우저에서 로그인과 권한 승인을 마친 뒤 중얼로 돌아오세요.':'ChatGPT 연결을 확인하고 있어요…')+'</p>'+
+     (phone.signed?'':btn('phoneCancel','로그인 취소','soft'))+(phone.waiting?loginHelp():'');
  }else if(phone.signed){
    body='<div class="line"><i class="online"></i><strong>ChatGPT 연결됨</strong>'+btn('phoneLogout','로그아웃','shuf right')+'</div>'+
      '<p>대화를 시작하면 상황과 최근 대화를 OpenAI로 보내요.</p>'+usage();
@@ -39,7 +49,7 @@ function phonePanel(){
     '<p>로그인하고 요금제 사용을 승인해 주세요. 대화에 ChatGPT 사용량이나 크레딧이 쓰여요.</p>'+
     btn('phoneLogin','Continue with ChatGPT','signin','lang="en"')+
     (phone.registered?btn('phoneNew','다른 계정으로 로그인','shuf'):'')+
-    '<small>지원되는 계정에서 사용할 수 있어요.</small>';
+    '<small>지원되는 계정에서 사용할 수 있어요.</small>'+loginHelp();
  }
  return '<div class="connect phone">'+body+(phone.error?'<p class="warn" role="alert">'+esc(phone.error)+'</p>'+btn('usage','ChatGPT 설정 열기','soft'):'')+'</div>'
 }
@@ -98,7 +108,7 @@ function submitTurn(message){
 }
 function mentorMessage(m){
  if(m.kind==='phoneState'){
-   phone={signed:!!m.signed,busy:!!m.busy,error:m.error||'',registered:!!m.registered};
+   phone={signed:!!m.signed,busy:!!m.busy,waiting:!!m.waiting,error:m.error||'',registered:!!m.registered};
    refreshDevice();return
  }
  if(m.kind==='coachState'){device={linked:m.linked,host:m.host,provider:m.provider};refreshDevice();return}
@@ -169,6 +179,8 @@ function abortTurn(){
 const dialogueActions={
  toPc:()=>route('pc'),toPhone:()=>route('chatgpt'),usage:()=>send('usage'),
  phoneLogin:()=>send('phoneLogin'),phoneNew:()=>send('phoneLogin',{different:true}),
+ phoneFresh:()=>send('phoneLogin',{browser:'fresh'}),phoneChrome:()=>send('phoneLogin',{browser:'chrome'}),
+ phoneWeb:()=>send('phoneWeb'),
  phoneLogout:()=>send('phoneLogout'),phoneCancel:()=>send('phoneCancel'),
  mentor:enterMentor,begin:beginMentor,pair:()=>{if(!pairing)send('pair')},
  unpair:()=>{pairError='';send('unpair')},listenEn:()=>send('micEn'),abortTurn,
