@@ -25,6 +25,7 @@ public final class MainActivity extends Activity {
     private Updates updates;
     private Coach coach;
     private PhoneCoach phone;
+    private JournalCoach journal;
     private boolean ready;
 
     byte[] asset(String name) throws IOException {
@@ -57,7 +58,7 @@ public final class MainActivity extends Activity {
                 } catch(Exception ignored){saved.delete();}
             }
             updates=new Updates(this,catalog.version);
-            coach=new Coach(this);phone=new PhoneCoach(this);
+            coach=new Coach(this);phone=new PhoneCoach(this);journal=new JournalCoach(this);
             String ui=new String(asset("ui.html"),StandardCharsets.UTF_8)
                 .replace("/*VERSION*/1",String.valueOf(catalog.version))
                 .replace("/*CATALOG*/[]",catalog.json.replace("<","\\u003c"));
@@ -118,6 +119,14 @@ public final class MainActivity extends Activity {
     private void receive(JSONObject m)throws Exception {
         switch(m.getString("kind")){
             case "ready":ready=true;coach.state();phone.state("");updates.onOpen();break;
+            case "journal":
+                if("direct".equals(m.getString("engine")))phone.ask(m);
+                else journal.submit(m);
+                break;
+            case "journalInstall":journal.requestDownload();break;
+            case "journalCancel":
+                if("direct".equals(m.optString("engine")))phone.cancel();else journal.cancel();
+                break;
             case "phoneLogin":phone.login(m.optBoolean("different",false),m.optString("browser","default"));break;
             case "phoneWeb":phone.openWeb();break;
             case "phoneCancel":phone.cancelLogin();break;
@@ -216,6 +225,7 @@ public final class MainActivity extends Activity {
         if(updates!=null)updates.close();
         if(coach!=null)coach.destroy();
         if(phone!=null)phone.destroy();
+        if(journal!=null)journal.close();
         if(browser!=null){((ViewGroup)browser.getParent()).removeView(browser);browser.destroy();}
         computer.execute(()->{try{if(encoder!=null)encoder.close();}catch(Exception ignored){}});
         computer.shutdown();super.onDestroy();
