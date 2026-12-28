@@ -1,8 +1,8 @@
 from pathlib import Path
 import sys
 src=Path('web/index.html').read_text()
-js='\n'.join(Path('web/'+name+'.js').read_text() for name in ['art','search','dialogue','app'])
-html=src.replace('/*JS*/',js).replace('</style>',Path('web/dialogue.css').read_text()+'</style>')
+js='\n'.join(Path('web/'+name+'.js').read_text() for name in ['art','search','dialogue','journal','app'])
+html=src.replace('/*JS*/',js).replace('</style>',Path('web/dialogue.css').read_text()+Path('web/journal.css').read_text()+'</style>')
 Path('assets/ui.html').write_text(html)
 if 'preview' in sys.argv:
     import json
