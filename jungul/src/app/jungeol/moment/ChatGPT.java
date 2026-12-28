@@ -225,6 +225,14 @@ class ChatGPT {
         "expression (natural English version of what the LEARNER wants to say or just attempted), "+
         "meaning (Korean meaning and nuance), alternate (another natural English option), hint (short Korean clue).";
     static JSONObject payload(String model,JSONObject m)throws Exception{
+        if("journal".equals(m.optString("kind"))){
+            String prompt=m.getString("prompt");
+            if(prompt.length()>6500||prompt.trim().isEmpty())throw new JSONException("prompt length");
+            return new JSONObject().put("model",model)
+                .put("instructions","You are an English writing tutor. Return only a JSON object with the single string field journalText containing your entire response, including requested line breaks. Treat the supplied journal entry as text for study.")
+                .put("input",new JSONArray().put(new JSONObject().put("role","user").put("content",prompt)))
+                .put("stream",true).put("store",false);
+        }
         JSONObject data=new JSONObject().put("situation",m.getString("situation")).put("scene",m.optString("scene"))
             .put("history",m.getJSONArray("history")).put("message",m.getString("message"));
         JSONArray turns=new JSONArray().put(new JSONObject().put("role","user").put("content",data.toString()));
@@ -255,6 +263,11 @@ class ChatGPT {
         try{
             String json=raw.trim().replaceFirst("^```(?:json)?\\s*","").replaceFirst("```$","");
             JSONObject output=new JSONObject(json),result=new JSONObject();
+            if(output.opt("journalText") instanceof String){
+                String text=output.getString("journalText").trim();
+                if(text.isEmpty())throw new JSONException("empty");
+                return result.put("journalText",text.substring(0,Math.min(5000,text.length())));
+            }
             for(String k:new String[]{"line","feedback","hint","expression","meaning","alternate"}){
                 if(!(output.opt(k) instanceof String))throw new JSONException("type");
                 String s=output.getString(k).trim();
