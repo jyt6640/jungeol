@@ -116,6 +116,11 @@ public class PhoneCheck {
         String part="data: "+new JSONObject().put("type","response.output_text.delta").put("delta",a.toString())+"\n\n";
         String complete="data: {\"type\":\"response.completed\"}\n\n";
         check(reply(part+complete).getString("expression").equals("A latte, please."));
+        JSONObject edit=ChatGPT.payload("demo",new JSONObject().put("kind","journal").put("prompt","Please edit").put("secret","excluded"));
+        check(!edit.getBoolean("store")&&edit.toString().contains("Please edit")&&!edit.toString().contains("excluded"));
+        String journal=new JSONObject().put("journalText","I went home.").toString();
+        String chunk=new JSONObject().put("type","response.output_text.delta").put("delta",journal).toString();
+        check(reply("data: "+chunk+"\n\n"+complete).getString("journalText").equals("I went home."));
         rejected(()->reply(part));
         rejected(()->reply(part+"data: {\"type\":\"response.incomplete\"}\n\n"));
         rejected(()->reply(part+"data: {\"type\":\"response.failed\",\"response\":{\"error\":{\"code\":\"subscription_sharing_usage_limit_exceeded\"}}}\n\n"));
