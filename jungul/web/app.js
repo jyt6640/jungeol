@@ -152,7 +152,7 @@ function finishClip(){
 function toggle(act,label,on){return btn(act,'<span>'+label+'</span><span class="check '+(on?'on':'')+'"><i></i></span>','option','aria-pressed="'+on+'"')}
 function settings(){
  navigate('settings',bar('설정')+'<div id="pairPanel">'+pairingPanel()+'</div>'+toggle('auto','검색한 장면 바로 재생',auto)+toggle('updates','자동 업데이트 확인',updateOn)+
- '<h3>중얼 1.2.0 · 영상 목록 v'+version+'</h3><div class="sub" id="uptext"></div><div id="upbuttons" class="line"></div>'+
+ '<h3>중얼 1.2.1 · 영상 목록 v'+version+'</h3><div class="sub" id="uptext"></div><div id="upbuttons" class="line"></div>'+
  '<p class="detail">앱을 열 때 마지막 확인으로부터 6시간이 지나면 새 목록과 앱을 자동으로 내려받습니다. 데이터 요금이 발생할 수 있어요. APK 설치는 직접 승인해 주세요.</p><h3>검색과 개인정보</h3><p class="detail">장면 검색은 기기에서 처리합니다. AI 대화를 시작하면 상황과 장면 제목, 최근 대화가 선택한 코치로 전송됩니다. 휴대폰에서 바로 연결하면 OpenAI로 보내며 ChatGPT 요금제 사용량이 차감됩니다. PC 연결 시 Codex CLI는 OpenAI로 전송하고, Ollama는 PC에서 처리합니다. 영상 '+new Set(db.map(s=>s.video)).size+'개에서 고른 '+db.length+'개 장면을 검색할 수 있어요. 최근 검색어와 보관함은 이 기기에 저장됩니다. 음성 입력은 휴대폰의 음성 인식 서비스를 사용합니다.</p>'+
  '<p class="detail">YouTube 동영상은 인터넷에 연결되어야 재생됩니다. 원본 보기에서는 선택한 구간 이후에도 계속 재생됩니다. 연습 예문은 영상 자막과 다를 수 있어요. 별도의 ‘ChatGPT로 이어서 연습’은 장면 요청을 복사하고 외부 ChatGPT를 엽니다.</p>'+
  '<div class="line">'+btn('terms','YouTube 약관','soft')+btn('privacy','Google 개인정보처리방침','soft')+'</div>'+
