@@ -24,6 +24,7 @@ public final class MainActivity extends Activity {
     private Encoder encoder;
     private Updates updates;
     private Coach coach;
+    private PhoneCoach phone;
     private boolean ready;
 
     byte[] asset(String name) throws IOException {
@@ -56,7 +57,7 @@ public final class MainActivity extends Activity {
                 } catch(Exception ignored){saved.delete();}
             }
             updates=new Updates(this,catalog.version);
-            coach=new Coach(this);
+            coach=new Coach(this);phone=new PhoneCoach(this);
             String ui=new String(asset("ui.html"),StandardCharsets.UTF_8)
                 .replace("/*VERSION*/1",String.valueOf(catalog.version))
                 .replace("/*CATALOG*/[]",catalog.json.replace("<","\\u003c"));
@@ -116,11 +117,20 @@ public final class MainActivity extends Activity {
 
     private void receive(JSONObject m)throws Exception {
         switch(m.getString("kind")){
-            case "ready":ready=true;coach.state();updates.onOpen();break;
+            case "ready":ready=true;coach.state();phone.state("");updates.onOpen();break;
+            case "phoneLogin":phone.login(m.optBoolean("different",false));break;
+            case "phoneCancel":phone.cancelLogin();break;
+            case "phoneLogout":phone.logout();break;
+            case "usage":open("https://chatgpt.com/settings/usage");break;
             case "pair":coach.pairDialog();break;
             case "unpair":coach.disconnect();break;
-            case "askCoach":coach.ask(m);break;
-            case "cancelCoach":coach.cancel();break;
+            case "askCoach":
+                if("chatgpt".equals(m.getString("via")))phone.ask(m);
+                else if("pc".equals(m.getString("via")))coach.ask(m);
+                break;
+            case "cancelCoach":
+                if("chatgpt".equals(m.optString("via")))phone.cancel();else coach.cancel();
+                break;
             case "search":
                 int id=m.getInt("id");String q=m.getString("text");
                 if(!q.isEmpty()&&q.length()<=180)computer.execute(()->{
@@ -197,10 +207,14 @@ public final class MainActivity extends Activity {
         super.onResume();if(browser!=null)browser.onResume();
         if(ready&&updates!=null)updates.onOpen();
     }
+    @Override public void onWindowFocusChanged(boolean focus){
+        super.onWindowFocusChanged(focus);if(focus&&phone!=null)phone.resume();
+    }
     @Override protected void onDestroy(){
         if(port!=null){port.close();port=null;}
         if(updates!=null)updates.close();
         if(coach!=null)coach.destroy();
+        if(phone!=null)phone.destroy();
         if(browser!=null){((ViewGroup)browser.getParent()).removeView(browser);browser.destroy();}
         computer.execute(()->{try{if(encoder!=null)encoder.close();}catch(Exception ignored){}});
         computer.shutdown();super.onDestroy();
