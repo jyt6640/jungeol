@@ -31,6 +31,26 @@ public class PhoneCheck {
         return ChatGPT.stream(new BufferedReader(new StringReader(events)));
     }
     public static void main(String[] args)throws Exception{
+        String oldCallback,oldNonce,oldVerifier;
+        FutureTask<Map<String,String>> abandoned;
+        try(ChatGPT.Login first=new ChatGPT.Login("")){
+            oldCallback="/auth/callback?state="+first.state+"&code=older&client_id=test";
+            oldNonce=first.nonce;oldVerifier=first.verifier;
+            abandoned=new FutureTask<>(first::await);
+            Thread listener=new Thread(abandoned);listener.setDaemon(true);listener.start();
+        }
+        try{abandoned.get(3,TimeUnit.SECONDS);throw new AssertionError("cancelled login completed");}
+        catch(ExecutionException ended){check(ended.getCause() instanceof IOException);}
+        try(ChatGPT.Login retry=new ChatGPT.Login("")){
+            check(!retry.nonce.equals(oldNonce)&&!retry.verifier.equals(oldVerifier));
+            check(retry.parse(oldCallback)==null);
+            FutureTask<Map<String,String>> fresh=new FutureTask<>(retry::await);
+            Thread listener=new Thread(fresh);listener.setDaemon(true);listener.start();
+            check(callback(retry.redirect+oldCallback.substring(oldCallback.indexOf('?')))==400);
+            check(callback(retry.redirect+"?state="+retry.state+"&code=new&client_id=test")==200);
+            check("new".equals(fresh.get(3,TimeUnit.SECONDS).get("code")));
+        }
+        System.out.println("PASS restart cancels old callback and isolates new login");
         KeyPairGenerator g=KeyPairGenerator.getInstance("RSA");g.initialize(2048);
         KeyPair pair=g.generateKeyPair();
         RSAPublicKey pub=(RSAPublicKey)pair.getPublic();
